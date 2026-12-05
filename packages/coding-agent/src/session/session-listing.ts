@@ -836,17 +836,19 @@ async function scanSessionFile(
 		return cached.info ? { ...cached.info } : undefined;
 	}
 	try {
-		let prefixBytes = Math.min(SESSION_LIST_PREFIX_BYTES, stat.size);
-		let content = "";
-		while (true) {
-			[content] = await storage.readTextSlices(file, prefixBytes, 0);
-			if (hasCompleteSessionHeader(content) || prefixBytes >= stat.size) break;
+		let prefixBytes = SESSION_LIST_PREFIX_BYTES;
+		const [initialContent, suffix] = await storage.readTextSlices(
+			file,
+			prefixBytes,
+			withStatus ? SESSION_LIST_SUFFIX_BYTES : 0,
+		);
+		let content = initialContent;
+		while (!hasCompleteSessionHeader(content) && prefixBytes < stat.size) {
 			const nextBytes = Math.min(stat.size, prefixBytes * 2, SESSION_LIST_MAX_HEADER_BYTES);
 			if (nextBytes <= prefixBytes) break;
 			prefixBytes = nextBytes;
+			[content] = await storage.readTextSlices(file, prefixBytes, 0);
 		}
-		let suffix = "";
-		if (withStatus) [, suffix] = await storage.readTextSlices(file, 0, SESSION_LIST_SUFFIX_BYTES);
 		const { size, mtime } = stat;
 		const entries = parseJsonlLenient<Record<string, unknown>>(content);
 		const header = parseSessionListHeader(content, entries);
