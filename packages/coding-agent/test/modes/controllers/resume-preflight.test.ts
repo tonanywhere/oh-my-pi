@@ -407,7 +407,9 @@ describe("SelectorController session recovery transaction", () => {
 			const { ctx, switchSession, resumeExisting } = createResumeContext({
 				sourceCwd: liveCwd,
 			});
-			(ctx.showHookCustom as Mock).mockResolvedValue({ directory: chosenCwd });
+			(ctx.showHookCustom as Mock<InteractiveModeContext["showHookCustom"]>).mockResolvedValue({
+				directory: chosenCwd,
+			});
 
 			expect(await resumeExisting(sessionPath)).toBe(true);
 			expect(switchSession).toHaveBeenCalledTimes(1);
@@ -432,7 +434,9 @@ describe("SelectorController session recovery transaction", () => {
 			const { ctx, switchSession, resumeExisting } = createResumeContext({
 				sourceCwd: liveCwd,
 			});
-			(ctx.showHookCustom as Mock).mockResolvedValue({ directory: chosenCwd });
+			(ctx.showHookCustom as Mock<InteractiveModeContext["showHookCustom"]>).mockResolvedValue({
+				directory: chosenCwd,
+			});
 
 			await expect(resumeExisting(sessionPath)).rejects.toThrow("choose an enterable directory");
 			expect(switchSession).not.toHaveBeenCalled();
@@ -456,7 +460,9 @@ describe("SelectorController session recovery transaction", () => {
 				sourceCwd: liveCwd,
 				sessionDirOverride: sessions.path(),
 			});
-			(ctx.showHookCustom as Mock).mockResolvedValue({ directory: chosenCwd });
+			(ctx.showHookCustom as Mock<InteractiveModeContext["showHookCustom"]>).mockResolvedValue({
+				directory: chosenCwd,
+			});
 
 			expect(await resumeExisting(sessionPath)).toBe(true);
 			const bucket = await fs.readdir(sessions.path());
