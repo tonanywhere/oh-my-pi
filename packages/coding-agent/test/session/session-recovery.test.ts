@@ -234,7 +234,6 @@ describe("resolveSessionRecovery", () => {
 	});
 
 	it("reads repository roots beyond the listing prefix", async () => {
-		const launchCwd = await directory("unrelated");
 		const missingCwd = missingDirectory("missing-cwd");
 		const primary = await directory("primary");
 		const repository = { sessionWorktreeRoot: missingCwd, primaryWorktreeRoot: primary };
